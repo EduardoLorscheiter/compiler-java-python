@@ -323,11 +323,47 @@ public class Compiler {
         }
     }
 
+    public static void main(String[] args) throws LexicalErrorException {
+        try {
+            if (args.length >= 2) {
+                compileFile(new File(args[0]), new File(args[1]));
+                return;
+            }
+
+            if (!openJavaFile())
+                return;
+            if (!openPythonFile())
+                return;
+
+            identifiedTokens.append("Tokens reconhecidos: \n\n");
+            recognizedRules.append("\n\nRegras reconhecidas: \n\n");
+
+            // Realiza a compilação do código fonte em Java para Python
+            compileJavaPython();
+            displayOutput();
+            gravaSaida();
+            closeSource();
+        } catch (FileNotFoundException fnfe) {
+            showErrorMessage("Arquivo não existe!", "FileNotFoundException!");
+        } catch (UnsupportedEncodingException uee) {
+            showErrorMessage("Erro desconhecido", "UnsupportedEncodingException!");
+        } catch (IOException ioe) {
+            showErrorMessage("Erro de io: " + ioe.getMessage(), "IOException!");
+        } catch (LexicalErrorException lee) {
+            showErrorMessage(lee.getMessage(), "LexicalErrorException!");
+        } catch (SyntacticErrorException see) {
+            showErrorMessage(see.getMessage(), "SyntacticErrorException!");
+        } catch (SemanticErrorException see) {
+            showErrorMessage(see.getMessage(), "SemanticErrorException!");
+        }
+    }
+
     /**
-     * Compila um arquivo Java para Python sem interface gráfica (uso em testes e CLI).
+     * Compila um arquivo Java para Python sem interface gráfica (uso em testes e
+     * CLI)
      *
-     * @param javaSource  Arquivo .java de entrada
-     * @param pythonDest  Arquivo .py de saída
+     * @param javaSource Arquivo .java de entrada
+     * @param pythonDest Arquivo .py de saída
      * @throws IOException
      * @throws LexicalErrorException
      * @throws SyntacticErrorException
@@ -346,6 +382,7 @@ public class Compiler {
         identifiedTokens.append("Tokens reconhecidos: \n\n");
         recognizedRules.append("\n\nRegras reconhecidas: \n\n");
 
+        // Realiza a compilação do código fonte em Java para Python
         compileJavaPython();
         gravaSaida();
         closeSource();
@@ -384,45 +421,6 @@ public class Compiler {
         insideForHeader = false;
         readingForStep = false;
         switchFirstCase = true;
-    }
-
-    public static void main(String[] args) throws LexicalErrorException {
-        try {
-            if (args.length >= 2) {
-                compileFile(new File(args[0]), new File(args[1]));
-                return;
-            }
-
-            if (!openJavaFile())
-                return;
-            if (!openPythonFile())
-                return;
-
-            identifiedTokens.append("Tokens reconhecidos: \n\n");
-            recognizedRules.append("\n\nRegras reconhecidas: \n\n");
-
-            // Realiza a compilação do código fonte em Java para Python
-            compileJavaPython();
-
-            displayOutput();
-
-            gravaSaida();
-
-            closeSource();
-
-        } catch (FileNotFoundException fnfe) {
-            showErrorMessage("Arquivo não existe!", "FileNotFoundException!");
-        } catch (UnsupportedEncodingException uee) {
-            showErrorMessage("Erro desconhecido", "UnsupportedEncodingException!");
-        } catch (IOException ioe) {
-            showErrorMessage("Erro de io: " + ioe.getMessage(), "IOException!");
-        } catch (LexicalErrorException lee) {
-            showErrorMessage(lee.getMessage(), "LexicalErrorException!");
-        } catch (SyntacticErrorException see) {
-            showErrorMessage(see.getMessage(), "SyntacticErrorException!");
-        } catch (SemanticErrorException see) {
-            showErrorMessage(see.getMessage(), "SemanticErrorException!");
-        }
     }
 
     /***********************************************************************************************
@@ -1126,30 +1124,19 @@ public class Compiler {
             throws IOException, LexicalErrorException, SyntacticErrorException, SemanticErrorException {
 
         if (token == T_EXCLAMATION) {
-
             searchNextToken();
-
             if (token == T_PARENTHESIS_OPEN) {
-
                 searchNextToken();
-
                 condition();
-
                 if (token != T_PARENTHESIS_CLOSE) {
                     logSyntaxError("Esperava ')'");
                 }
-
                 searchNextToken();
-
                 semanticRule(SemanticAction.NOT);
-
                 return;
             }
-
             simpleCondition();
-
             semanticRule(SemanticAction.NOT);
-
             return;
         }
 
@@ -1167,13 +1154,9 @@ public class Compiler {
         }
 
         while (token == T_AND || token == T_OR) {
-
             int logicalOperator = token;
-
             searchNextToken();
-
             simpleCondition();
-
             if (logicalOperator == T_AND) {
                 semanticRule(SemanticAction.AND);
             } else {
@@ -1912,23 +1895,6 @@ public class Compiler {
     }
 
     /**
-     * Promove tipos numéricos conforme regras aritméticas do Java
-     */
-    private static String promoteArithmeticType(String type1, String type2) {
-        if ("double".equals(type1) || "double".equals(type2)) {
-            return "double";
-        }
-        return "int";
-    }
-
-    /**
-     * Infere o tipo de um literal numérico
-     */
-    private static String inferLiteralType(String lexeme) {
-        return (lexeme != null && lexeme.contains(".")) ? "double" : "int";
-    }
-
-    /**
      * Valida a regra semântica e gera o código em Python
      * 
      * @param ruleNumber Número da regra
@@ -2199,6 +2165,30 @@ public class Compiler {
         } else {
             symbolsTable.put(lastLexeme, variableType);
         }
+    }
+
+    /**
+     * Promove tipos numéricos conforme regras aritméticas do Java
+     * 
+     * @param type1 Tipo da primeira variável numérica
+     * @param type2 Tipo da segunda variável numérica
+     * @return String contendo o tipo da variável numérica
+     */
+    private static String promoteArithmeticType(String type1, String type2) {
+        if ("double".equals(type1) || "double".equals(type2)) {
+            return "double";
+        }
+
+        return "int";
+    }
+
+    /**
+     * Infere o tipo de um literal numérico
+     * 
+     * @param lexema Nome da variável
+     */
+    private static String inferLiteralType(String lexeme) {
+        return (lexeme != null && lexeme.contains(".")) ? "double" : "int";
     }
 
     /**

@@ -1,3 +1,14 @@
+/*
+**===========================================================================
+**  @file    TestCase.java
+**  @author  Eduardo Lorscheiter, Lucca Bagesteiro, Loreno Enrique Ribeiro e Yolanda Colombo 
+**  @class   Projeto - Compiladores
+**  @date    Junho/2026
+**  @version 1.0
+**  @brief   Projeto de um compilador de Java para Python
+**===========================================================================
+*/
+
 package com.feevale.testing;
 
 public class TestCase {

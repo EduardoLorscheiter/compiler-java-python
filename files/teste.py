@@ -27,9 +27,9 @@ print("\'Teste aspas simples\'")
 condition = True
 condition2 = False
 b = x * 5
-c = x / 5
+c = x // 5
 a = (b + c) % 7
-f = x / 5
+f = x // 5
 print(a)
 print(f)
 if x > 2:

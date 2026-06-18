@@ -1,3 +1,14 @@
+/*
+**===========================================================================
+**  @file    ComparisonTestRunner.java
+**  @author  Eduardo Lorscheiter, Lucca Bagesteiro, Loreno Enrique Ribeiro e Yolanda Colombo 
+**  @class   Projeto - Compiladores
+**  @date    Junho/2026
+**  @version 1.0
+**  @brief   Projeto de um compilador de Java para Python
+**===========================================================================
+*/
+
 package com.feevale.testing;
 
 import java.io.BufferedReader;
@@ -33,7 +44,7 @@ public class ComparisonTestRunner {
 
         writeJavaSources(testCases);
 
-        System.out.println("\nExecutando " + testCases.size() + " testes de comparacao Java x Python...\n");
+        System.out.println("\nExecutando " + testCases.size() + " testes de comparação Java x Python...\n");
 
         for (TestCase testCase : testCases) {
             TestResult result = runSingleTest(testCase);
@@ -70,7 +81,8 @@ public class ComparisonTestRunner {
         try {
             Compiler.compileFile(javaSource.toFile(), pythonOutput.toFile());
         } catch (Exception ex) {
-            return TestResult.failed(name, testCase.getDescription(), "Falha na compilacao Java->Python: " + ex.getMessage());
+            return TestResult.failed(name, testCase.getDescription(),
+                    "Falha na compilacao Java->Python: " + ex.getMessage());
         }
 
         ProcessResult javaResult;
@@ -108,17 +120,13 @@ public class ComparisonTestRunner {
     private static ProcessResult runJava(String className, Path javaSource) throws IOException, InterruptedException {
         compileJava(javaSource);
         String javaBin = Paths.get(System.getProperty("java.home"), "bin", executableName("java")).toString();
-        return runProcess(
-                new ProcessBuilder(javaBin, "-cp", JAVA_BUILD_DIR.toString(), className),
-                JAVA_BUILD_DIR);
+        return runProcess(new ProcessBuilder(javaBin, "-cp", JAVA_BUILD_DIR.toString(), className), JAVA_BUILD_DIR);
     }
 
     private static void compileJava(Path javaSource) throws IOException, InterruptedException {
         String javacBin = Paths.get(System.getProperty("java.home"), "bin", executableName("javac")).toString();
-        ProcessResult result = runProcess(
-                new ProcessBuilder(javacBin, "-encoding", "UTF-8", "-d", JAVA_BUILD_DIR.toString(),
-                        javaSource.toString()),
-                PROJECT_ROOT);
+        ProcessResult result = runProcess(new ProcessBuilder(javacBin, "-encoding", "UTF-8", "-d",
+                JAVA_BUILD_DIR.toString(), javaSource.toString()), PROJECT_ROOT);
         if (result.exitCode != 0) {
             throw new IOException("javac falhou:\n" + result.stderr);
         }
